@@ -9,13 +9,23 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Joeykoy">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%2252%22 font-size=%2256%22>🐶</text></svg>">
   <style>
     :root {
-      --bg-table: #d8c3a5;
-      --bg-kitchen: #e6e6e6;
-      --bg-work: #e2d9cd;
-      --text-dark: #3a2e2b;
-      --accent: #c98a3b;
+      --cream: #fffaf1;
+      --wood-light: #c9905c;
+      --wood-dark: #76502f;
+      --ink: #4a362b;
+      --brown: #8b5a2b;
+      --coral: #ef8e78;
+      --pink: #f28cad;
+      --gold: #eebd50;
+      --blue: #72b2d1;
+      --bg-table: #ead8c1;
+      --bg-kitchen: #e7edf0;
+      --bg-work: #e8dfd2;
+      --text-dark: #4a362b;
+      --accent: #e6a44b;
     }
 
     * { box-sizing: border-box; }
@@ -30,30 +40,124 @@
       justify-content: center;
       min-height: 100vh;
       min-height: 100svh;
-      background-color: var(--bg-table);
+      background:
+        radial-gradient(circle at 50% 76%, rgba(255, 255, 255, 0.72), transparent 24rem),
+        var(--bg-table);
       overflow: hidden;
       transition: background-color 0.5s ease;
     }
 
     #top-bar {
       position: absolute;
-      top: 10px;
-      width: min(95%, 900px);
+      top: 12px;
+      width: min(94%, 920px);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      background: rgba(255, 255, 255, 0.8);
-      padding: 10px 15px;
-      border-radius: 20px;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      gap: 10px;
+      padding: 12px 14px;
+      border: 2px solid rgba(74, 54, 43, 0.12);
+      background: rgba(255, 250, 241, 0.94);
+      border-radius: 22px;
+      box-shadow: 0 8px 22px rgba(74, 54, 43, 0.12);
       font-weight: bold;
       color: var(--text-dark);
       z-index: 20;
+      backdrop-filter: blur(8px);
     }
 
-    #profile-area { display: flex; align-items: center; gap: 10px; }
-    #parent-name { width: 120px; min-width: 0; }
+    #profile-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 2px solid #eee0c9;
+      border-radius: 14px;
+      background: white;
+    }
+    #scene-switch {
+      display: flex;
+      gap: 5px;
+    }
+    #scene-switch button {
+      padding: 7px 9px;
+      border: 0;
+      border-radius: 10px;
+      background: #f4ead9;
+      box-shadow: none;
+      font-size: 12px;
+    }
+    #app-title {
+      position: relative;
+      min-width: 150px;
+      padding: 7px 16px;
+      border: 3px solid #8b6038;
+      border-radius: 12px;
+      background: linear-gradient(#caa16f, #a97949);
+      color: #fff8ea;
+      text-align: center;
+      text-shadow: 0 2px 0 #76502f;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.22), 0 4px 0 rgba(74,54,43,0.12);
+      letter-spacing: 1px;
+    }
+    #parent-name {
+      width: 110px;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    #care-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px 10px;
+      width: 470px;
+      max-width: 58%;
+    }
+
+    .care-stat {
+      display: grid;
+      grid-template-columns: auto minmax(40px, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 7px 10px;
+      border: 2px solid #eadcc8;
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 3px 0 rgba(74, 54, 43, 0.08);
+      font-size: 13px;
+    }
+
+    .care-stat progress {
+      width: 100%;
+      height: 13px;
+      border: 0;
+      border-radius: 999px;
+      overflow: hidden;
+      accent-color: var(--coral);
+    }
+    .care-stat progress::-webkit-progress-bar {
+      border-radius: 999px;
+      background: #f2e8d8;
+    }
+    .care-stat progress::-webkit-progress-value {
+      border-radius: 999px;
+      background: linear-gradient(90deg, #df7f67, var(--pink));
+    }
+    .care-stat:last-of-type progress::-webkit-progress-value,
+    #hunger-meter::-webkit-progress-value {
+      background: linear-gradient(90deg, #d99348, #f3bf62);
+    }
+    #mood-display {
+      grid-column: 1 / -1;
+      margin: 0;
+      text-align: center;
+      font-size: 13px;
+      color: #72594b;
+    }
 
     .scene {
       position: absolute;
@@ -61,57 +165,129 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      transition: opacity 0.5s ease;
+      transition: opacity 0.35s ease;
+      padding: 190px 18px 150px;
     }
 
     .scene.hidden { opacity: 0; pointer-events: none; }
-    #kitchen-scene { background-color: var(--bg-kitchen); }
-    #work-scene { background-color: var(--bg-work); }
+    #kitchen-scene {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.45), transparent 55%),
+        var(--bg-kitchen);
+    }
+    #work-scene {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.4), transparent 55%),
+        var(--bg-work);
+    }
     .joeykoy-container { position: relative; cursor: pointer; user-select: none; }
-    .joeykoy { width: 300px; height: 250px; transition: transform 0.3s ease; }
+    .joeykoy {
+      width: clamp(220px, 34vw, 330px);
+      height: auto;
+      filter: drop-shadow(0 14px 10px rgba(74, 54, 43, 0.16));
+      transition: transform 0.3s cubic-bezier(.2,.75,.25,1);
+    }
 
     .bubble {
       position: absolute;
-      top: -60px;
+      top: -68px;
       left: 50%;
       transform: translateX(-50%);
-      background: white;
-      padding: 8px 15px;
-      border-radius: 20px;
-      border: 2px solid var(--text-dark);
+      background: rgba(255, 255, 255, 0.97);
+      padding: 10px 16px;
+      border-radius: 18px;
+      border: 2px solid #eadcc8;
       font-weight: bold;
       opacity: 0;
       transition: opacity 0.3s ease;
       white-space: nowrap;
+      box-shadow: 0 7px 16px rgba(74, 54, 43, 0.12);
+    }
+    .bubble::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -9px;
+      width: 14px;
+      height: 14px;
+      background: white;
+      border-right: 2px solid #eadcc8;
+      border-bottom: 2px solid #eadcc8;
+      transform: translateX(-50%) rotate(45deg);
     }
 
     #nav-hud {
       position: absolute;
-      bottom: 20px;
+      bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 10px;
+      gap: 8px;
       z-index: 10;
-      flex-wrap: wrap;
       justify-content: center;
-      width: min(95%, 900px);
+      width: min(94%, 920px);
+      padding: 8px;
+      border: 2px solid rgba(74, 54, 43, 0.12);
+      border-radius: 22px;
+      background: rgba(255, 250, 241, 0.94);
+      box-shadow: 0 8px 22px rgba(74, 54, 43, 0.12);
+      backdrop-filter: blur(8px);
     }
 
     button {
-      padding: 10px 15px;
-      font-size: 14px;
-      border: none;
-      border-radius: 8px;
-      background: var(--text-dark);
-      color: white;
+      min-width: 0;
+      padding: 9px 12px;
+      border: 2px solid rgba(74, 54, 43, 0.12);
+      border-radius: 16px;
+      background: rgba(255, 250, 241, 0.96);
+      color: var(--ink);
       cursor: pointer;
-      transition: background 0.2s;
+      font-weight: 800;
+      box-shadow: 0 5px 0 rgba(74, 54, 43, 0.12);
+      transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+    }
+    #nav-hud button {
+      flex: 1;
+      max-width: 150px;
+      min-height: 64px;
+      padding: 6px 8px;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      font-size: 12px;
+    }
+    #nav-hud button span {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      margin-bottom: 2px;
+      border: 2px solid rgba(74, 54, 43, 0.12);
+      border-radius: 50%;
+      background: #fff5df;
+      box-shadow: 0 4px 0 rgba(74, 54, 43, 0.09);
+      font-size: 21px;
     }
 
-    button:hover { background: #5e4a46; }
+    button:hover {
+      background: white;
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(74, 54, 43, 0.12);
+    }
+    button:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(74, 54, 43, 0.12); }
     button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-    #timer-display { font-size: 48px; font-weight: bold; color: var(--text-dark); margin-bottom: 10px; }
+    #timer-display {
+      font-size: 54px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--ink);
+      padding: 8px 20px;
+      border: 3px solid #eadcc8;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 8px 0 rgba(74, 54, 43, 0.08);
+      margin-bottom: 12px;
+    }
     #food-bowl {
       display: none;
       width: 100px;
@@ -123,12 +299,22 @@
     }
 
     @media (max-width: 600px) {
-      #top-bar { font-size: 12px; padding: 8px 10px; }
+      #top-bar { font-size: 11px; padding: 7px 8px; gap: 5px; }
       #profile-area { gap: 5px; }
-      #parent-name { width: 90px; }
-      #nav-hud { gap: 6px; bottom: 10px; }
-      button { padding: 9px 10px; font-size: 12px; }
-      .joeykoy { width: min(75vw, 300px); height: auto; }
+      #parent-name { width: 72px; }
+      #app-title { order: 2; min-width: 116px; padding: 6px 8px; font-size: 12px; }
+      #scene-switch button { padding: 6px 7px; font-size: 10px; }
+      #care-stats { order: 3; width: 100%; max-width: none; gap: 5px 6px; }
+      .care-stat { grid-template-columns: 1fr auto; gap: 2px 6px; font-size: 11px; }
+      .care-stat progress { grid-column: 1 / -1; grid-row: 2; }
+      #mood-display { font-size: 11px; }
+      .scene { padding: 175px 10px 104px; }
+      #nav-hud { gap: 2px; bottom: 8px; padding: 5px; border-radius: 18px; }
+      #nav-hud button { min-height: 62px; padding: 4px 2px; font-size: 10px; }
+      #nav-hud button span { width: 34px; height: 34px; font-size: 18px; }
+      button { padding: 8px 9px; font-size: 12px; }
+      .joeykoy { width: min(72vw, 300px); height: auto; }
+      .bubble { top: -58px; max-width: 78vw; font-size: 12px; white-space: normal; text-align: center; }
     }
   </style>
 </head>
@@ -138,18 +324,35 @@
       <label for="parent-name">Parent:</label>
       <input type="text" id="parent-name" placeholder="Enter Name" onchange="saveProfile()">
     </div>
+    <div id="scene-switch" aria-label="Choose a room">
+      <button type="button" onclick="switchScene('home')">Home</button>
+      <button type="button" onclick="switchScene('kitchen')">Kitchen</button>
+      <button type="button" onclick="switchScene('work')">Focus</button>
+    </div>
+    <div id="app-title" aria-label="Joeykoy">JOEYKOY</div>
     <div><span id="current-date"></span></div>
     <div>🔥 Day <span id="streak-counter">1</span> Streak!</div>
+    <div id="care-stats" aria-label="Joeykoy's care">
+      <label class="care-stat" for="happiness-meter">
+        <span>Happiness</span>
+        <progress id="happiness-meter" max="100" value="75"></progress>
+        <span id="happiness-value">75%</span>
+      </label>
+      <label class="care-stat" for="hunger-meter">
+        <span>Hunger</span>
+        <progress id="hunger-meter" max="100" value="35"></progress>
+        <span id="hunger-value">35%</span>
+      </label>
+      <p id="mood-display" role="status" aria-live="polite">Joeykoy is feeling cozy.</p>
+    </div>
   </div>
 
   <div id="nav-hud">
-    <button onclick="switchScene('home')">Home (Under Table)</button>
-    <button onclick="switchScene('kitchen')">Kitchen</button>
-    <button onclick="switchScene('work')">Work Focus</button>
-    <button onclick="triggerAction('belly-rub')">Belly Rub</button>
-    <button onclick="triggerAction('shake')">Shake</button>
-    <button onclick="triggerAction('high-five')">High Five</button>
-    <button onclick="triggerAction('bark')">Treat Bark</button>
+    <button type="button" onclick="triggerAction('eat')"><span aria-hidden="true">🍖</span><br>Feed</button>
+    <button type="button" onclick="triggerAction('shake')"><span aria-hidden="true">🎾</span><br>Play</button>
+    <button type="button" onclick="triggerAction('belly-rub')"><span aria-hidden="true">🩷</span><br>Rub Belly</button>
+    <button type="button" onclick="triggerAction('bark')"><span aria-hidden="true">🛁</span><br>Clean</button>
+    <button type="button" onclick="triggerAction('high-five')"><span aria-hidden="true">🌙</span><br>Nap</button>
   </div>
 
   <div id="home-scene" class="scene">
@@ -197,12 +400,21 @@
     const streakEl = document.getElementById('streak-counter');
     const dateEl = document.getElementById('current-date');
     const nameInput = document.getElementById('parent-name');
+    const happinessMeter = document.getElementById('happiness-meter');
+    const happinessValue = document.getElementById('happiness-value');
+    const hungerMeter = document.getElementById('hunger-meter');
+    const hungerValue = document.getElementById('hunger-value');
+    const moodDisplay = document.getElementById('mood-display');
+    const careStatsKey = 'joeykoy_careStats';
+    const careStats = { happiness: 75, hunger: 35 };
 
     let focusMinutes = 25;
     let timerInterval = null;
 
     window.addEventListener('DOMContentLoaded', () => {
       loadProfile();
+      loadCareStats();
+      renderCareStats();
       updateStreak();
       updateDateDisplay();
       requestStoragePersistence();
@@ -227,6 +439,57 @@
     function loadProfile() {
       const savedName = localStorage.getItem('joeykoy_parent');
       if (savedName) nameInput.value = savedName;
+    }
+
+    function loadCareStats() {
+      const savedStats = localStorage.getItem(careStatsKey);
+      if (!savedStats) return;
+
+      let parsedStats;
+      try {
+        parsedStats = JSON.parse(savedStats);
+      } catch (error) {
+        console.error('Unable to read Joeykoy care stats; using the defaults.', error);
+        return;
+      }
+
+      if (!parsedStats || typeof parsedStats !== 'object' || Array.isArray(parsedStats)) {
+        console.error('Joeykoy care stats have an invalid format; using the defaults.');
+        return;
+      }
+
+      for (const stat of ['happiness', 'hunger']) {
+        const value = parsedStats[stat];
+        if (Number.isFinite(value)) careStats[stat] = Math.max(0, Math.min(100, value));
+      }
+    }
+
+    function saveCareStats() {
+      localStorage.setItem(careStatsKey, JSON.stringify(careStats));
+      renderCareStats();
+    }
+
+    function updateCareStats({ happiness = 0, hunger = 0 }) {
+      careStats.happiness = Math.max(0, Math.min(100, careStats.happiness + happiness));
+      careStats.hunger = Math.max(0, Math.min(100, careStats.hunger + hunger));
+      saveCareStats();
+    }
+
+    function renderCareStats() {
+      happinessMeter.value = careStats.happiness;
+      happinessValue.textContent = `${careStats.happiness}%`;
+      hungerMeter.value = careStats.hunger;
+      hungerValue.textContent = `${careStats.hunger}%`;
+
+      if (careStats.hunger >= 70) {
+        moodDisplay.textContent = 'Joeykoy is hungry and could use a meal.';
+      } else if (careStats.happiness < 30) {
+        moodDisplay.textContent = 'Joeykoy is feeling lonely—give him some love.';
+      } else if (careStats.happiness >= 80) {
+        moodDisplay.textContent = 'Joeykoy is happy and wagging his tail!';
+      } else {
+        moodDisplay.textContent = 'Joeykoy is feeling cozy.';
+      }
     }
 
     function getTodayString() {
@@ -282,16 +545,19 @@
       switch (action) {
         case 'belly-rub':
           showBubble("Oh that's the spot! Wiggles", scene);
+          updateCareStats({ happiness: 12 });
           joeykoy.style.transform = 'rotate(90deg)';
           setTimeout(() => { joeykoy.style.transform = 'rotate(0deg)'; }, 2000);
           break;
         case 'shake':
           showBubble("Here's my paw!", scene);
+          updateCareStats({ happiness: 5, hunger: 3 });
           joeykoy.style.transform = 'translateX(20px)';
           setTimeout(() => { joeykoy.style.transform = 'translateX(0px)'; }, 1000);
           break;
         case 'high-five':
           showBubble('High five!', scene);
+          updateCareStats({ happiness: 5, hunger: 3 });
           joeykoy.style.transform = 'translateY(-30px)';
           setTimeout(() => { joeykoy.style.transform = 'translateY(0px)'; }, 1000);
           break;
@@ -300,7 +566,8 @@
           playBarkSound();
           break;
         case 'eat':
-          showBubble('Yum yum!', scene);
+          showBubble('Yum! Thanks for dinner!', scene);
+          updateCareStats({ happiness: 5, hunger: -35 });
           break;
       }
     }
@@ -310,6 +577,7 @@
       const randomTilt = tilts[Math.floor(Math.random() * tilts.length)];
       container.querySelector('.joeykoy').style.transform = randomTilt;
       showBubble('Woof?', container.closest('.scene'));
+      updateCareStats({ happiness: 3 });
     }
 
     function startFocusTimer() {
