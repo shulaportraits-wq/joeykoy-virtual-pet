@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Joeykoy Virtual Pet &amp; Focus</title>
+  <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiSm9leWtleSBWaXJ0dWFsIFBldCAmIEZvY3VzIiwic2hvcnRfbmFtZSI6IkpvZXlrb3kiLCJzdGFydF91cmwiOiJpbmRleC5odG1sIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2Q4YzNhNSIsInRoZW1lX2NvbG9yIjoiIzNhMmUyYiJ9">
+  <meta name="theme-color" content="#3a2e2b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Joeykoy">
+  <style>
+    :root {
+      --bg-table: #d8c3a5;
+      --bg-kitchen: #e6e6e6;
+      --bg-work: #e2d9cd;
+      --text-dark: #3a2e2b;
+      --accent: #c98a3b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100svh;
+      background-color: var(--bg-table);
+      overflow: hidden;
+      transition: background-color 0.5s ease;
+    }
+
+    #top-bar {
+      position: absolute;
+      top: 10px;
+      width: min(95%, 900px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 10px 15px;
+      border-radius: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      font-weight: bold;
+      color: var(--text-dark);
+      z-index: 20;
+    }
+
+    #profile-area { display: flex; align-items: center; gap: 10px; }
+    #parent-name { width: 120px; min-width: 0; }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.5s ease;
+    }
+
+    .scene.hidden { opacity: 0; pointer-events: none; }
+    #kitchen-scene { background-color: var(--bg-kitchen); }
+    #work-scene { background-color: var(--bg-work); }
+    .joeykoy-container { position: relative; cursor: pointer; user-select: none; }
+    .joeykoy { width: 300px; height: 250px; transition: transform 0.3s ease; }
+
+    .bubble {
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      padding: 8px 15px;
+      border-radius: 20px;
+      border: 2px solid var(--text-dark);
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      white-space: nowrap;
+    }
+
+    #nav-hud {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: min(95%, 900px);
+    }
+
+    button {
+      padding: 10px 15px;
+      font-size: 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--text-dark);
+      color: white;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover { background: #5e4a46; }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    #timer-display { font-size: 48px; font-weight: bold; color: var(--text-dark); margin-bottom: 10px; }
+    #food-bowl {
+      display: none;
+      width: 100px;
+      height: 50px;
+      background: #b18865;
+      border-radius: 0 0 50px 50px;
+      position: absolute;
+      bottom: 20%;
+    }
+
+    @media (max-width: 600px) {
+      #top-bar { font-size: 12px; padding: 8px 10px; }
+      #profile-area { gap: 5px; }
+      #parent-name { width: 90px; }
+      #nav-hud { gap: 6px; bottom: 10px; }
+      button { padding: 9px 10px; font-size: 12px; }
+      .joeykoy { width: min(75vw, 300px); height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div id="top-bar">
+    <div id="profile-area">
+      <label for="parent-name">Parent:</label>
+      <input type="text" id="parent-name" placeholder="Enter Name" onchange="saveProfile()">
+    </div>
+    <div><span id="current-date"></span></div>
+    <div>🔥 Day <span id="streak-counter">1</span> Streak!</div>
+  </div>
+
+  <div id="nav-hud">
+    <button onclick="switchScene('home')">Home (Under Table)</button>
+    <button onclick="switchScene('kitchen')">Kitchen</button>
+    <button onclick="switchScene('work')">Work Focus</button>
+    <button onclick="triggerAction('belly-rub')">Belly Rub</button>
+    <button onclick="triggerAction('shake')">Shake</button>
+    <button onclick="triggerAction('high-five')">High Five</button>
+    <button onclick="triggerAction('bark')">Treat Bark</button>
+  </div>
+
+  <div id="home-scene" class="scene">
+    <div style="position: absolute; width: 400px; height: 300px; border-top: 15px solid #6e471c; border-left: 5px solid #6e471c; border-right: 5px solid #6e471c; pointer-events: none; z-index: 5;"></div>
+    <div class="joeykoy-container" onclick="handleJoeykoyClick(this)">
+      <div class="bubble">Zzz...</div>
+      <svg class="joeykoy" viewBox="0 0 200 150" role="img" aria-label="Joeykoy the dog">
+        <ellipse cx="100" cy="90" rx="60" ry="35" fill="#8B5A2B" stroke="#5C3A21" stroke-width="3"/>
+        <circle cx="150" cy="70" r="25" fill="#8B5A2B"/>
+        <ellipse cx="175" cy="73" rx="15" ry="10" fill="#6E471c"/>
+        <ellipse cx="125" cy="75" rx="12" ry="25" transform="rotate(20 125 75)" fill="#5C3A21"/>
+        <circle cx="145" cy="65" r="3" fill="black"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="kitchen-scene" class="scene hidden">
+    <div id="food-bowl"></div>
+    <div class="joeykoy-container" onclick="triggerAction('eat')">
+      <div class="bubble">Nom nom!</div>
+      <svg class="joeykoy" viewBox="0 0 200 150" role="img" aria-label="Joeykoy eating">
+        <ellipse cx="100" cy="90" rx="55" ry="35" fill="#8B5A2B"/>
+        <circle cx="60" cy="65" r="25" fill="#8B5A2B"/>
+        <path d="M 150 90 Q 180 60 170 100" stroke="#8B5A2B" stroke-width="8" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="work-scene" class="scene hidden">
+    <div style="position: absolute; top: 80px; text-align: center;">
+      <div id="timer-display">25:00</div>
+      <button onclick="startFocusTimer()">Start Focus Session</button>
+    </div>
+    <div class="joeykoy-container">
+      <div class="bubble" style="opacity: 1;">Back to work!</div>
+      <svg class="joeykoy" viewBox="0 0 200 150" role="img" aria-label="Joeykoy working">
+        <ellipse cx="100" cy="100" rx="35" ry="45" fill="#8B5A2B"/>
+        <circle cx="100" cy="55" r="30" fill="#8B5A2B"/>
+        <ellipse cx="105" cy="50" rx="15" ry="8" fill="#6E471c"/>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    const streakEl = document.getElementById('streak-counter');
+    const dateEl = document.getElementById('current-date');
+    const nameInput = document.getElementById('parent-name');
+
+    let focusMinutes = 25;
+    let timerInterval = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProfile();
+      updateStreak();
+      updateDateDisplay();
+      requestStoragePersistence();
+    });
+
+    function activeScene() {
+      return document.querySelector('.scene:not(.hidden)');
+    }
+
+    function showBubble(text, scene = activeScene()) {
+      const bubble = scene?.querySelector('.bubble');
+      if (!bubble) return;
+      bubble.textContent = text;
+      bubble.style.opacity = '1';
+      setTimeout(() => { bubble.style.opacity = '0'; }, 2000);
+    }
+
+    function saveProfile() {
+      localStorage.setItem('joeykoy_parent', nameInput.value);
+    }
+
+    function loadProfile() {
+      const savedName = localStorage.getItem('joeykoy_parent');
+      if (savedName) nameInput.value = savedName;
+    }
+
+    function getTodayString() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function updateDateDisplay() {
+      const options = { weekday: 'short', month: 'short', day: 'numeric' };
+      dateEl.textContent = new Date().toLocaleDateString(undefined, options);
+    }
+
+    function updateStreak() {
+      const today = getTodayString();
+      const lastPlayed = localStorage.getItem('joeykoy_lastPlayed');
+      let currentStreak = parseInt(localStorage.getItem('joeykoy_streak'), 10) || 1;
+
+      if (lastPlayed !== today) {
+        if (lastPlayed) {
+          const yesterday = new Date();
+          yesterday.setDate(yesterday.getDate() - 1);
+          const yestString = yesterday.toISOString().split('T')[0];
+          if (lastPlayed === yestString) {
+            currentStreak += 1;
+          } else {
+            currentStreak = 1;
+          }
+        }
+        localStorage.setItem('joeykoy_streak', currentStreak);
+        localStorage.setItem('joeykoy_lastPlayed', today);
+      }
+
+      streakEl.textContent = currentStreak;
+    }
+
+    async function requestStoragePersistence() {
+      if (navigator.storage?.persist) await navigator.storage.persist();
+    }
+
+    function switchScene(sceneName) {
+      document.querySelectorAll('.scene').forEach(scene => scene.classList.add('hidden'));
+      const scene = document.getElementById(`${sceneName}-scene`);
+      if (!scene) return;
+      scene.classList.remove('hidden');
+
+      const backgrounds = { home: 'var(--bg-table)', kitchen: 'var(--bg-kitchen)', work: 'var(--bg-work)' };
+      document.body.style.backgroundColor = backgrounds[sceneName];
+      document.getElementById('food-bowl').style.display = sceneName === 'kitchen' ? 'block' : 'none';
+    }
+
+    function triggerAction(action) {
+      const scene = activeScene();
+      const joeykoy = scene?.querySelector('.joeykoy');
+      switch (action) {
+        case 'belly-rub':
+          showBubble("Oh that's the spot! Wiggles", scene);
+          joeykoy.style.transform = 'rotate(90deg)';
+          setTimeout(() => { joeykoy.style.transform = 'rotate(0deg)'; }, 2000);
+          break;
+        case 'shake':
+          showBubble("Here's my paw!", scene);
+          joeykoy.style.transform = 'translateX(20px)';
+          setTimeout(() => { joeykoy.style.transform = 'translateX(0px)'; }, 1000);
+          break;
+        case 'high-five':
+          showBubble('High five!', scene);
+          joeykoy.style.transform = 'translateY(-30px)';
+          setTimeout(() => { joeykoy.style.transform = 'translateY(0px)'; }, 1000);
+          break;
+        case 'bark':
+          showBubble('Woof! Treat please!', scene);
+          playBarkSound();
+          break;
+        case 'eat':
+          showBubble('Yum yum!', scene);
+          break;
+      }
+    }
+
+    function handleJoeykoyClick(container) {
+      const tilts = ['rotate(-10deg)', 'rotate(10deg)', 'rotate(0deg)'];
+      const randomTilt = tilts[Math.floor(Math.random() * tilts.length)];
+      container.querySelector('.joeykoy').style.transform = randomTilt;
+      showBubble('Woof?', container.closest('.scene'));
+    }
+
+    function startFocusTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      let totalSeconds = focusMinutes * 60;
+      const display = document.getElementById('timer-display');
+      const workScene = document.getElementById('work-scene');
+      const formatTime = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+      display.textContent = formatTime(totalSeconds);
+
+      timerInterval = setInterval(() => {
+        totalSeconds -= 1;
+        display.textContent = formatTime(totalSeconds);
+        if (totalSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          showBubble('Paws on laptop! Break time!', workScene);
+          playBarkSound();
+        }
+      }, 1000);
+    }
+
+    function playBarkSound() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.setValueAtTime(300, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.1);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.1);
+    }
+  </script>
+</body>
+</html>
